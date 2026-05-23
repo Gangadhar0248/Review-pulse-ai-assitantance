@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReviewPulse AI — Intelligent Pull Request & Code Review Assistant</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <div class="pulse-dot"></div>
+                    <i data-lucide="terminal" class="logo-icon"></i>
+                </div>
+                <div class="brand-text">
+                    <h2>ReviewPulse</h2>
+                    <span>AI Assistant v1.2</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <button class="nav-item active" data-tab="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-tab="prs">
+                    <i data-lucide="git-pull-request"></i>
+                    <span>Pull Requests</span>
+                    <span class="badge badge-pulse" id="open-pr-count">3</span>
+                </button>
+                <button class="nav-item" data-tab="sandbox">
+                    <i data-lucide="code-2"></i>
+                    <span>Code Sandbox</span>
+                </button>
+                <button class="nav-item" data-tab="settings">
+                    <i data-lucide="sliders"></i>
+                    <span>Review Rules</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">MR</div>
+                    <div class="user-info">
+                        <span class="user-name">Dev Workspace</span>
+                        <span class="user-role">Administrator</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Top Navigation Bar -->
+            <header class="top-nav">
+                <div class="top-nav-left">
+                    <div class="repo-selector-wrapper">
+                        <i data-lucide="git-fork" class="repo-icon"></i>
+                        <select id="repo-select" class="repo-select">
+                            <option value="facebook/react">facebook / react</option>
+                            <option value="vercel/next.js" selected>vercel / next.js</option>
+                            <option value="google/antigravity">google / antigravity</option>
+                        </select>
+                    </div>
+                    <div class="agent-status">
+                        <span class="status-indicator online"></span>
+                        <span class="status-text">Agent Online</span>
+                    </div>
+                </div>
+                <div class="top-nav-right">
+                    <div class="metric-summary">
+                        <span class="metric-label">Health Score</span>
+                        <div class="metric-value-container">
+                            <span class="metric-value" id="header-health-score">78%</span>
+                            <div class="health-trend up">
+                                <i data-lucide="trending-up"></i>
+                                <span>+4%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="divider"></div>
+                    <button class="btn btn-primary" id="btn-scan-repo">
+                        <i data-lucide="scan-line"></i>
+                        <span>Scan Repo</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Viewport Area -->
+            <div class="viewport" id="viewport">
+                
+                <!-- DASHBOARD TAB -->
+                <section class="tab-content active" id="tab-dashboard">
+                    <div class="welcome-banner">
+                        <div class="welcome-text">
+                            <h1>Welcome back, Engineer</h1>
+                            <p>ReviewPulse AI analyzed 3 pull requests today. Security risks are down by 12% this week.</p>
+                        </div>
+                        <div class="banner-visual">
+                            <div class="glowing-orb"></div>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Grid -->
+                    <div class="metrics-grid">
+                        <div class="metric-card glass">
+                            <div class="card-header">
+                                <span>Average Code Health</span>
+                                <i data-lucide="heart" class="text-emerald"></i>
+                            </div>
+                            <div class="card-body-radial">
+                                <svg class="radial-progress" viewBox="0 0 36 36">
+                                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <path class="circle" id="dashboard-health-radial" stroke-dasharray="78, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                </svg>
+                                <div class="percentage-overlay">
+                                    <span class="radial-value" id="dashboard-health-val">78%</span>
+                                    <span class="radial-label">Optimal</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="metric-card glass">
+                            <div class="card-header">
+                                <span>Vulnerabilities</span>
+                                <i data-lucide="shield-alert" class="text-rose"></i>
+                            </div>
+                            <div class="card-body">
+                                <span class="metric-large text-rose" id="vuln-count-val">2</span>
+                                <p class="metric-subtext">1 Critical (SQL Injection), 1 Warning</p>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar bg-rose" style="width: 40%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="metric-card glass">
+                            <div class="card-header">
+                                <span>Performance Hotspots</span>
+                                <i data-lucide="zap" class="text-amber"></i>
+                            </div>
+                            <div class="card-body">
+                                <span class="metric-large text-amber" id="perf-count-val">3</span>
+                                <p class="metric-subtext">2 nested database query loops flagged</p>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar bg-amber" style="width: 65%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="metric-card glass">
+                            <div class="card-header">
+                                <span>Developer Hours Saved</span>
+                                <i data-lucide="clock" class="text-indigo"></i>
+                            </div>
+                            <div class="card-body">
+                                <span class="metric-large text-indigo">18.4 hrs</span>
+                                <p class="metric-subtext">Based on automated PR resolutions</p>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar bg-indigo" style="width: 82%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts & History -->
+                    <div class="dashboard-details">
+                        <!-- Chart Card -->
+                        <div class="details-card chart-card glass">
+                            <div class="card-header">
+                                <h3>Code Quality & Vulnerability Trends</h3>
+                                <div class="chart-legend">
+                                    <span class="legend-item"><span class="dot bg-emerald"></span>Health Score</span>
+                                    <span class="legend-item"><span class="dot bg-rose"></span>Vulnerabilities</span>
+                                </div>
+                            </div>
+                            <div class="chart-container" id="svg-chart-container">
+                                <!-- Dynamic SVG charts will render here -->
+                            </div>
+                        </div>
+
+                        <!-- Live Action Feed -->
+                        <div class="details-card feed-card glass">
+                            <div class="card-header">
+                                <h3>AI Action Logs</h3>
+                                <button class="btn btn-text" id="clear-logs">Clear Logs</button>
+                            </div>
+                            <div class="feed-list" id="activity-feed">
+                                <!-- Feed elements dynamically populated -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PULL REQUESTS TAB -->
+                <section class="tab-content" id="tab-prs">
+                    <div class="pr-layout">
+                        <!-- PR Left Navigation Side panel -->
+                        <div class="pr-navigation glass">
+                            <div class="pr-section-header">
+                                <h4>Open Pull Requests</h4>
+                            </div>
+                            <div class="pr-list-container" id="pr-list">
+                                <!-- Dynamic PR List items -->
+                            </div>
+
+                            <div class="pr-section-header margin-top">
+                                <h4>Files Changed</h4>
+                            </div>
+                            <div class="file-tree-container" id="file-tree">
+                                <!-- Dynamic Files tree -->
+                            </div>
+                        </div>
+
+                        <!-- Center Code Diff Viewer -->
+                        <div class="diff-viewer glass">
+                            <div class="diff-header" id="diff-header">
+                                <div class="file-title-container">
+                                    <i data-lucide="file-code" class="file-icon"></i>
+                                    <span class="file-path" id="active-file-path">src/db/cache.js</span>
+                                </div>
+                                <div class="diff-actions">
+                                    <span class="diff-stats" id="active-file-stats">
+                                        <span class="additions">+14 lines</span>
+                                        <span class="deletions">-4 lines</span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="diff-code-wrapper" id="diff-code-wrapper">
+                                <!-- Code Diff lines render here -->
+                            </div>
+                        </div>
+
+                        <!-- Right AI Chat panel -->
+                        <div class="ai-chat-panel glass" id="ai-chat-panel">
+                            <div class="chat-header">
+                                <div class="chat-title">
+                                    <div class="chat-logo">
+                                        <i data-lucide="bot"></i>
+                                    </div>
+                                    <div>
+                                        <h4>PR AI Reviewer</h4>
+                                        <span class="chat-status">Ready to assist</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="chat-messages" id="chat-messages">
+                                <!-- Chat messages populate here -->
+                            </div>
+
+                            <div class="chat-quick-actions">
+                                <button class="chip-btn" data-action="test">Suggest Unit Test</button>
+                                <button class="chip-btn" data-action="explain">Explain Risk</button>
+                                <button class="chip-btn" data-action="docs">Release Notes</button>
+                            </div>
+
+                            <div class="chat-input-wrapper">
+                                <input type="text" id="chat-input" placeholder="Ask about this file..." />
+                                <button class="btn-send" id="btn-send-chat">
+                                    <i data-lucide="send"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CODE SANDBOX TAB -->
+                <section class="tab-content" id="tab-sandbox">
+                    <div class="sandbox-layout">
+                        <!-- Left Panel: Text editor -->
+                        <div class="editor-panel glass">
+                            <div class="editor-header">
+                                <h3>AI Security & Performance Sandbox</h3>
+                                <div class="editor-controls">
+                                    <select class="select-lang" id="sandbox-lang">
+                                        <option value="javascript">JavaScript</option>
+                                        <option value="python">Python</option>
+                                        <option value="sql">SQL Query</option>
+                                    </select>
+                                    <button class="btn btn-primary" id="btn-run-scan">
+                                        <i data-lucide="play"></i>
+                                        <span>Scan Code</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="editor-textarea-wrapper">
+                                <textarea id="sandbox-textarea" class="code-font" spellcheck="false">// Paste code here for a real-time security & performance check.
+// Try writing unsafe code like eval(userInput) or query("SELECT * FROM users WHERE id = " + id);
+
+function getUserData(userId, callback) {
+    let queryStr = "SELECT * FROM users WHERE id = '" + userId + "'";
+    
+    // Execute query directly
+    db.execute(queryStr, (err, results) => {
+        if (err) throw err;
+        
+        // Loop through results with slow complexity
+        for (let i = 0; i < results.length; i++) {
+            for (let j = 0; j < results[i].logs.length; j++) {
+                if (results[i].logs[j].type === 'login') {
+                    console.log('User logged in at: ' + results[i].logs[j].date);
+                }
+            }
+        }
+        
+        callback(results);
+    });
+}
+</textarea>
+                            </div>
+                            <!-- Laser scan overlay -->
+                            <div class="scanning-overlay" id="scanning-laser">
+                                <div class="laser-line"></div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Review report -->
+                        <div class="results-panel glass">
+                            <div class="results-header">
+                                <h3>Audit Reports</h3>
+                                <span class="score-badge" id="sandbox-score-badge">Scan Pending</span>
+                            </div>
+                            <div class="results-body" id="sandbox-results">
+                                <div class="empty-state">
+                                    <i data-lucide="shield-check" class="empty-icon text-muted"></i>
+                                    <h4>Ready to Scan</h4>
+                                    <p>Enter source code on the left and click <strong>Scan Code</strong> to detect vulnerabilities, performance bottlenecks, and code smells.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SETTINGS TAB -->
+                <section class="tab-content" id="tab-settings">
+                    <div class="settings-container glass">
+                        <div class="settings-header">
+                            <h2>Review Rules & Policies</h2>
+                            <p>Configure how the AI Agent scans code and when it acts on your behalf.</p>
+                        </div>
+                        <div class="settings-grid">
+                            <!-- Policy Forms -->
+                            <div class="settings-form-section">
+                                <h3>Scan Rules</h3>
+                                <div class="form-group">
+                                    <label>AI Coding Standards Instructions</label>
+                                    <textarea id="setting-prompt" rows="4" placeholder="e.g. Enforce modular components, prefer async/await over promises, write clean variable names.">Enforce modern ES6+ paradigms. Highlight any legacy callbacks and advise refactoring to async/await. Check for common security leaks (SQL injections, raw innerHTML writes, eval usage). Optimize nested array search loops where O(N) is achievable.</textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Auto-Approve Threshold</label>
+                                    <div class="range-slider-container">
+                                        <input type="range" id="setting-approve-threshold" min="50" max="100" value="85" />
+                                        <span class="range-val" id="approve-threshold-lbl">85% Health Score</span>
+                                    </div>
+                                    <p class="help-text">Automatically approve and merge pull requests that achieve or exceed this score without critical warnings.</p>
+                                </div>
+                            </div>
+
+                            <div class="settings-form-section">
+                                <h3>Integrations & Actions</h3>
+                                <div class="toggle-group">
+                                    <div class="toggle-text">
+                                        <span class="toggle-title">Auto-Apply Quick Fixes</span>
+                                        <span class="toggle-desc">Let AI commit fixes for linting or code style issues automatically.</span>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="setting-auto-fix" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+
+                                <div class="toggle-group">
+                                    <div class="toggle-text">
+                                        <span class="toggle-title">Block Merging on Security Alerts</span>
+                                        <span class="toggle-desc">Always prevent PR merges if critical security vulnerabilities are found.</span>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="setting-block-merge" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+
+                                <div class="toggle-group">
+                                    <div class="toggle-text">
+                                        <span class="toggle-title">Slack Notifications</span>
+                                        <span class="toggle-desc">Ping engineering-alerts channel on critical scan flags.</span>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="setting-slack-notify">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="settings-footer">
+                            <button class="btn btn-primary" id="btn-save-settings">Save Settings</button>
+                            <span class="save-status" id="save-status-msg"></span>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Script loading -->
+    <script src="app.js"></script>
+</body>
+</html>
